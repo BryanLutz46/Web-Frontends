@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Dashboard mit Katzenbild, Bitcoinpreis, Wetter, Ladestationen, Karte und Entscheidungsrad für Winterthur.">
+    <title>City Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header class="border-bottom bg-white">
+      <nav class="container py-3" aria-label="Hauptnavigation">
+        <a class="brand-link" href="#start">City Dashboard</a>
+        <span class="ms-3 small text-secondary">Winterthur</span>
+      </nav>
+    </header>
+
+    <main class="container py-4 py-lg-5" id="start">
+      <div class="page-heading mb-4 mb-lg-5">
+        <p class="eyebrow mb-2">Dein Überblick für Winterthur</p>
+        <h1 class="h2 mb-2">Aktuelle Infos in einem Blick</h1>
+        <p class="text-secondary mb-0">Lade die Daten einmalig per Klick, um die aktuellen Ergebnisse anzuzeigen.</p>
+      </div>
+
+      <div class="row g-3 g-lg-4">
+        <section class="col-12 col-lg-7" aria-labelledby="cat-title">
+          <div class="wire-panel h-100">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow mb-1">01 / Zufall</p>
+                <h2 class="h5 mb-0" id="cat-title">Katzenbild</h2>
+              </div>
+              <button class="btn btn-dark" type="button" id="cat-button">Neues Bild laden</button>
+            </div>
+            <div class="cat-placeholder" id="cat-image-wrapper" role="img" aria-label="Zufälliges Katzenbild">
+              <img id="cat-image" alt="Zufälliges Katzenbild" hidden>
+              <span id="cat-placeholder-text">Bild erscheint hier</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="col-12 col-lg-5" aria-labelledby="bitcoin-title">
+          <div class="wire-panel h-100">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow mb-1">02 / Finanzen</p>
+                <h2 class="h5 mb-0" id="bitcoin-title">Bitcoin-Kurs</h2>
+              </div>
+              <button class="btn btn-outline-dark" type="button" id="bitcoin-button">Kurs abrufen</button>
+            </div>
+            <div class="row g-3 mt-2">
+              <div class="col-6">
+                <div class="data-placeholder">
+                  <span class="placeholder-label">USD</span>
+                  <strong id="bitcoin-usd">--.--</strong>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="data-placeholder">
+                  <span class="placeholder-label">CHF</span>
+                  <strong id="bitcoin-chf">--.--</strong>
+                </div>
+              </div>
+            </div>
+            <p class="small text-secondary mt-3 mb-0">Aktueller Preis für 1 BTC</p>
+          </div>
+        </section>
+
+        <section class="col-12 col-md-5" aria-labelledby="weather-title">
+          <div class="wire-panel h-100">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow mb-1">03 / Standort</p>
+                <h2 class="h5 mb-0" id="weather-title">Wetter in Winterthur</h2>
+              </div>
+              <button class="btn btn-outline-dark" type="button" id="weather-button">Wetter laden</button>
+            </div>
+            <div class="weather-placeholder mt-4">
+              <span class="weather-icon" id="weather-icon" aria-hidden="true">--</span>
+              <div>
+                <strong class="weather-temp" id="weather-temp">-- °C</strong>
+                <p class="mb-0 text-secondary" id="weather-description">Wetterbeschreibung</p>
+              </div>
+            </div>
+            <p class="small text-secondary mt-3 mb-0">Koordinaten: 47.4988° N, 8.7237° E</p>
+          </div>
+        </section>
+
+        <section class="col-12 col-md-7" aria-labelledby="stations-title">
+          <div class="wire-panel h-100">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow mb-1">04 / Mobilität</p>
+                <h2 class="h5 mb-0" id="stations-title">Strom-Tankstellen</h2>
+              </div>
+              <button class="btn btn-outline-dark" type="button" id="stations-button">Stationen suchen</button>
+            </div>
+            <form class="d-flex gap-2 mt-3" id="postal-code-form">
+              <label class="visually-hidden" for="postal-code-input">Schweizer Postleitzahl</label>
+              <input class="form-control" id="postal-code-input" name="postalCode" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="PLZ, z. B. 8400" required>
+              <button class="btn btn-outline-dark" type="submit">Nach PLZ suchen</button>
+            </form>
+            <p class="small text-secondary mt-3 mb-2" id="station-description">Die 5 nächstgelegenen Standorte bei Winterthur</p>
+            <ol class="station-list mb-0" id="station-list">
+              <li><span>Tankstelle 1</span><span>-- km</span></li>
+              <li><span>Tankstelle 2</span><span>-- km</span></li>
+              <li><span>Tankstelle 3</span><span>-- km</span></li>
+              <li><span>Tankstelle 4</span><span>-- km</span></li>
+              <li><span>Tankstelle 5</span><span>-- km</span></li>
+            </ol>
+          </div>
+        </section>
+
+        <section class="col-12" aria-labelledby="map-title">
+          <div class="wire-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow mb-1">05 / Orientierung</p>
+                <h2 class="h5 mb-0" id="map-title">Karte von Winterthur</h2>
+              </div>
+              <button class="btn btn-outline-dark" type="button" id="map-button">Karte anzeigen</button>
+            </div>
+            <div class="map-wrapper mt-3">
+              <div id="map" aria-label="Karte von Winterthur"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="col-12" aria-labelledby="decision-title">
+          <div class="wire-panel decision-widget">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow mb-1">06 / Zufall</p>
+                <h2 class="h5 mb-0" id="decision-title">Entscheidungsrad</h2>
+              </div>
+              <span class="small text-secondary">Kein Grübeln. Nur drehen.</span>
+            </div>
+
+            <div class="decision-layout">
+              <section class="wheel-panel" aria-labelledby="wheel-heading">
+                <div class="panel-topline">
+                  <div>
+                    <p class="step-label">01 / DREHEN</p>
+                    <h3 id="wheel-heading">Das grosse Vielleicht</h3>
+                  </div>
+                  <span class="option-count" id="option-count">4 / 8</span>
+                </div>
+
+                <div class="wheel-stage">
+                  <span class="wheel-pointer" aria-hidden="true"></span>
+                  <div class="wheel" id="wheel" role="img" aria-label="Entscheidungsrad">
+                    <div class="wheel-labels" id="wheel-labels"></div>
+                    <p class="wheel-empty" id="wheel-empty" hidden>Füge mindestens<br>zwei Ideen hinzu</p>
+                    <span class="wheel-hub" aria-hidden="true">✳</span>
+                  </div>
+                </div>
+
+                <button class="spin-button" id="spin-button" type="button">
+                  <span>Entscheide für mich</span>
+                  <span class="spin-symbol" aria-hidden="true">↻</span>
+                </button>
+                <p class="result-message" id="result-message" role="status" aria-live="polite">Das Rad wartet auf deinen nächsten Entschluss.</p>
+              </section>
+
+              <section class="options-panel" aria-labelledby="options-heading">
+                <div class="panel-topline options-topline">
+                  <div>
+                    <p class="step-label">02 / MÖGLICHKEITEN</p>
+                    <h3 id="options-heading">Was steht zur Wahl?</h3>
+                  </div>
+                  <span class="options-sticker" aria-hidden="true">DU<br>BESTIMMST</span>
+                </div>
+
+                <form class="add-form" id="option-form">
+                  <label class="visually-hidden" for="option-input">Neue Möglichkeit</label>
+                  <input id="option-input" name="option" type="text" maxlength="32" placeholder="Eine Idee hinzufügen ..." autocomplete="off" required>
+                  <button class="add-button" id="add-button" type="submit">
+                    <span aria-hidden="true">+</span>
+                    <span>Hinzufügen</span>
+                  </button>
+                </form>
+                <p class="input-hint" id="input-hint">Bis zu 8 Ideen. Zum Entfernen auf das Kreuz tippen.</p>
+                <ul class="options-list" id="options-list" aria-label="Deine Auswahlmöglichkeiten"></ul>
+                <button class="reset-button" id="reset-button" type="button">Beispiele wiederherstellen</button>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <section class="col-12" aria-labelledby="blackjack-title">
+          <div class="wire-panel blackjack-widget">
+            <div class="panel-heading blackjack-heading">
+              <div>
+                <p class="eyebrow mb-1">07 / VIRTUELLES CASINO</p>
+                <h2 class="h5 mb-0" id="blackjack-title">Blackjack: Noch eine Karte?</h2>
+              </div>
+              <div class="chip-account" aria-live="polite">
+                <span>DEIN CHIP-KONTO</span>
+                <strong id="blackjack-balance">1’000</strong>
+                <span>Spielchips</span>
+              </div>
+            </div>
+
+            <p class="blackjack-note">Nur Spielchips, kein echtes Geld. Du kannst dein Konto jederzeit zurücksetzen.</p>
+
+            <div class="blackjack-table" aria-label="Blackjack-Spieltisch">
+              <section class="hand-area" aria-labelledby="dealer-title">
+                <div class="hand-heading">
+                  <h3 id="dealer-title">Dealer</h3>
+                  <span id="dealer-score">Punkte: --</span>
+                </div>
+                <div class="playing-cards" id="dealer-cards" aria-label="Karten des Dealers"></div>
+              </section>
+              <section class="hand-area" aria-labelledby="player-title">
+                <div class="hand-heading">
+                  <h3 id="player-title">Du</h3>
+                  <span id="player-score">Punkte: --</span>
+                </div>
+                <div class="playing-cards" id="player-cards" aria-label="Deine Karten"></div>
+              </section>
+            </div>
+
+            <div class="blackjack-controls">
+              <label class="bet-control" for="blackjack-bet">
+                Einsatz
+                <span class="bet-input-wrap">
+                  <input id="blackjack-bet" type="number" min="10" step="10" value="50" inputmode="numeric">
+                  <span>Chips</span>
+                </span>
+              </label>
+              <div class="blackjack-buttons">
+                <button class="btn btn-dark" id="blackjack-deal" type="button">Neue Runde</button>
+                <button class="btn btn-outline-dark" id="blackjack-hit" type="button" disabled>Karte ziehen</button>
+                <button class="btn btn-outline-dark" id="blackjack-stand" type="button" disabled>Stehen bleiben</button>
+                <button class="btn btn-outline-dark" id="blackjack-double" type="button" disabled>Verdoppeln</button>
+              </div>
+              <button class="reset-button" id="blackjack-reset" type="button">Konto auf 1’000 Chips zurücksetzen</button>
+            </div>
+
+            <p class="blackjack-message" id="blackjack-message" role="status" aria-live="polite">Setze Chips und starte eine Runde.</p>
+            <p class="blackjack-rules">Ziel: näher an 21 kommen als der Dealer, ohne 21 zu überschreiten. Blackjack zahlt 3:2, bei Gleichstand bekommst du deinen Einsatz zurück.</p>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="container py-4 border-top small text-secondary">
+      Daten werden über öffentliche APIs geladen.
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="app.js"></script>
+  </body>
+</html>
