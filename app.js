@@ -45,6 +45,11 @@ let playerHand = [];
 let dealerHand = [];
 let blackjackRoundActive = false;
 let blackjackStatus = 'Setze Chips und starte eine Runde.';
+const CODE_LENGTH = 4;
+const MAX_CODE_ATTEMPTS = 8;
+let secretCode = '';
+let codeAttempts = 0;
+let codePuzzleActive = false;
 
 function formatCurrency(value) {
   return Number(value).toLocaleString('de-CH', {
@@ -368,6 +373,10 @@ function renderBlackjack() {
   const dealerVisibleScore = getBlackjackScore(dealerVisibleHand);
 
   balanceElement.textContent = blackjackBalance.toLocaleString('de-CH');
+  const codeBalance = document.getElementById('code-balance');
+  if (codeBalance) {
+    codeBalance.textContent = blackjackBalance.toLocaleString('de-CH');
+  }
   betInput.max = blackjackBalance;
   betInput.disabled = blackjackRoundActive;
   dealButton.disabled = blackjackRoundActive || blackjackBalance < 10;
@@ -498,6 +507,111 @@ function resetBlackjackBalance() {
   dealerHand = [];
   blackjackStatus = 'Dein Konto ist wieder bei 1’000 Spielchips.';
   renderBlackjack();
+}
+
+function createSecretCode() {
+  const digits = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+  for (let index = digits.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [digits[index], digits[swapIndex]] = [digits[swapIndex], digits[index]];
+  }
+  return digits.slice(0, CODE_LENGTH).join('');
+}
+
+function renderCodePuzzle() {
+  const guessInput = document.getElementById('code-guess');
+  const guessButton = document.getElementById('code-guess-button');
+  const codeBalance = document.getElementById('code-balance');
+  const attemptsElement = document.getElementById('code-attempts-left');
+  if (!guessInput || !guessButton || !codeBalance || !attemptsElement) {
+    return;
+  }
+
+  const attemptsLeft = MAX_CODE_ATTEMPTS - codeAttempts;
+
+  codeBalance.textContent = blackjackBalance.toLocaleString('de-CH');
+  attemptsElement.textContent = codePuzzleActive
+    ? `${attemptsLeft} ${attemptsLeft === 1 ? 'Versuch' : 'Versuche'} übrig`
+    : `${MAX_CODE_ATTEMPTS} Versuche pro Rätsel`;
+  guessInput.disabled = !codePuzzleActive;
+  guessButton.disabled = !codePuzzleActive;
+}
+
+function startCodePuzzle() {
+  secretCode = createSecretCode();
+  codeAttempts = 0;
+  codePuzzleActive = true;
+  document.getElementById('code-guess').value = '';
+  document.getElementById('code-history').replaceChildren();
+  document.getElementById('code-message').textContent = 'Der Code hat vier verschiedene Ziffern. Dein erster Versuch?';
+  renderCodePuzzle();
+  document.getElementById('code-guess').focus();
+}
+
+function addCodeHistory(guess, exactDigits, misplacedDigits) {
+  const history = document.getElementById('code-history');
+  const emptyMessage = history.querySelector('.code-history-empty');
+  if (emptyMessage) {
+    emptyMessage.remove();
+  }
+
+  const item = document.createElement('li');
+  const guessText = document.createElement('strong');
+  guessText.textContent = guess;
+  item.append(guessText, document.createTextNode(
+    `${exactDigits} am richtigen Platz, ${misplacedDigits} richtige Ziffer${misplacedDigits === 1 ? '' : 'n'} am falschen Platz.`
+  ));
+  history.prepend(item);
+}
+
+function submitCodeGuess(event) {
+  event.preventDefault();
+  if (!codePuzzleActive) {
+    return;
+  }
+
+  const guessInput = document.getElementById('code-guess');
+  const guess = guessInput.value.trim();
+  const message = document.getElementById('code-message');
+  if (!/^\d{4}$/.test(guess) || new Set(guess).size !== CODE_LENGTH) {
+    message.textContent = 'Bitte gib vier verschiedene Ziffern ein, zum Beispiel 0472.';
+    return;
+  }
+
+  codeAttempts += 1;
+  let exactDigits = 0;
+  let misplacedDigits = 0;
+  for (let index = 0; index < CODE_LENGTH; index += 1) {
+    if (guess[index] === secretCode[index]) {
+      exactDigits += 1;
+    } else if (secretCode.includes(guess[index])) {
+      misplacedDigits += 1;
+    }
+  }
+
+  addCodeHistory(guess, exactDigits, misplacedDigits);
+  guessInput.value = '';
+
+  if (exactDigits === CODE_LENGTH) {
+    const reward = Math.max(30, 100 - (codeAttempts - 1) * 10);
+    blackjackBalance += reward;
+    codePuzzleActive = false;
+    message.textContent = `Code geknackt! Du erhältst ${reward} Spielchips.`;
+    renderBlackjack();
+    renderCodePuzzle();
+    return;
+  }
+
+  if (codeAttempts >= MAX_CODE_ATTEMPTS) {
+    codePuzzleActive = false;
+    message.textContent = `Alle Versuche genutzt. Der Code war ${secretCode}. Starte ein neues Rätsel.`;
+    renderCodePuzzle();
+    return;
+  }
+
+  message.textContent = `${exactDigits} Ziffer${exactDigits === 1 ? '' : 'n'} stimmt${exactDigits === 1 ? '' : 'en'} genau, ${misplacedDigits} weitere${misplacedDigits === 1 ? ' ist' : ' sind'} enthalten, aber falsch platziert.`;
+  renderCodePuzzle();
+  guessInput.focus();
 }
 
 function renderWheel() {
@@ -673,16 +787,101 @@ function bindEvents() {
   document.getElementById('blackjack-stand').addEventListener('click', dealerPlays);
   document.getElementById('blackjack-double').addEventListener('click', doubleBlackjack);
   document.getElementById('blackjack-reset').addEventListener('click', resetBlackjackBalance);
+  document.getElementById('code-form')?.addEventListener('submit', submitCodeGuess);
+  document.getElementById('code-start-button')?.addEventListener('click', startCodePuzzle);
+  document.getElementById('preview-toggle').addEventListener('click', toggleMobilePreview);
   window.addEventListener('resize', renderWheel);
   renderBlackjack();
+  renderCodePuzzle();
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+function toggleMobilePreview() {
+  const previewButton = document.getElementById('preview-toggle');
+  const previewLabel = document.getElementById('preview-toggle-label');
+  const isMobilePreview = document.body.classList.toggle('mobile-preview');
+
+  previewButton.setAttribute('aria-pressed', String(isMobilePreview));
+  previewLabel.textContent = isMobilePreview ? 'Desktop-Ansicht' : 'Handy-Ansicht';
+
+  requestAnimationFrame(() => {
+    if (mapInstance) {
+      mapInstance.invalidateSize();
+    }
+    renderWheel();
+  });
+}
+
+function prepareApplicationForm() {
+  const form = document.getElementById('application-form');
+  if (!form) {
+    return;
+  }
+
+  const birthDate = document.getElementById('app-birth-date');
+  birthDate.max = new Date().toISOString().slice(0, 10);
+
+  const phoneInput = document.getElementById('app-phone');
+  phoneInput.addEventListener('input', () => {
+    const phone = phoneInput.value.trim();
+    const isValidPhone = /^[0-9+() -]{7,25}$/.test(phone);
+    phoneInput.setCustomValidity(phone && !isValidPhone ? 'Bitte gib eine gültige Telefonnummer ein.' : '');
+  });
+
+  form.addEventListener('change', (event) => {
+    if (event.target.name === 'contactPreference') {
+      form.querySelector('.contact-choice-group').classList.remove('is-invalid');
+      return;
+    }
+
+    if (event.target.id !== 'app-cv') {
+      return;
+    }
+
+    const file = event.target.files[0];
+    const isPdf = !file || file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+    const isSmallEnough = !file || file.size <= 5 * 1024 * 1024;
+    event.target.setCustomValidity(!isPdf
+      ? 'Bitte wähle eine PDF-Datei.'
+      : !isSmallEnough
+        ? 'Die PDF-Datei darf höchstens 5 MB gross sein.'
+        : '');
+  });
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    form.classList.add('was-validated');
+
+    const status = document.getElementById('application-status');
+    status.hidden = true;
+    status.classList.remove('is-error');
+
+    const contactGroup = form.querySelector('.contact-choice-group');
+    const hasContactPreference = form.querySelector('input[name="contactPreference"]:checked');
+    contactGroup.classList.toggle('is-invalid', !hasContactPreference);
+
+    if (!form.checkValidity()) {
+      status.textContent = 'Bitte prüfe die markierten Felder und ergänze die fehlenden Angaben.';
+      status.classList.add('is-error');
+      status.hidden = false;
+      form.querySelector(':invalid')?.focus();
+      return;
+    }
+
+    status.textContent = 'Deine Angaben sind gültig. Das Formular ist bereit; die Übermittlung wird aktiviert, sobald der Speicher-Endpunkt bekannt ist. Es wurden noch keine Daten versendet.';
+    status.hidden = false;
+  });
+}
+
+function initializeDashboard() {
   bindEvents();
+  prepareApplicationForm();
   initMap();
   renderOptions();
   loadCatImage();
   loadBitcoinPrice();
   loadWeather();
   loadStations();
-});
+}
+
+initializeDashboard();

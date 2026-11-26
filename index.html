@@ -11,9 +11,12 @@
   </head>
   <body>
     <header class="border-bottom bg-white">
-      <nav class="container py-3" aria-label="Hauptnavigation">
+      <nav class="container py-3 d-flex align-items-center justify-content-between" aria-label="Hauptnavigation">
         <a class="brand-link" href="#start">City Dashboard</a>
-        <span class="ms-3 small text-secondary">Winterthur</span>
+        <button class="btn btn-outline-dark preview-toggle" id="preview-toggle" type="button" aria-pressed="false">
+          <span aria-hidden="true">▯</span>
+          <span id="preview-toggle-label">Handy-Ansicht</span>
+        </button>
       </nav>
     </header>
 
@@ -118,7 +121,7 @@
             <div class="panel-heading">
               <div>
                 <p class="eyebrow mb-1">05 / Orientierung</p>
-                <h2 class="h5 mb-0" id="map-title">Karte von Winterthur</h2>
+                <h2 class="h5 mb-0" id="map-title">Karte</h2>
               </div>
               <button class="btn btn-outline-dark" type="button" id="map-button">Karte anzeigen</button>
             </div>
@@ -241,6 +244,151 @@
 
             <p class="blackjack-message" id="blackjack-message" role="status" aria-live="polite">Setze Chips und starte eine Runde.</p>
             <p class="blackjack-rules">Ziel: näher an 21 kommen als der Dealer, ohne 21 zu überschreiten. Blackjack zahlt 3:2, bei Gleichstand bekommst du deinen Einsatz zurück.</p>
+          </div>
+        </section>
+
+        <section class="col-12" aria-labelledby="codebreaker-title">
+          <div class="wire-panel codebreaker-widget">
+            <div class="panel-heading codebreaker-heading">
+              <div>
+                <p class="eyebrow mb-1">09 / Lieblingstier</p>
+                <h2 class="h5 mb-0" id="codebreaker-title">Mein liebligs Tier</h2>
+              </div>
+              </div>
+                <button onclick="window.open('https://www.google.com/search?sca_esv=a7c5cbd8ff2589a9&sxsrf=AKL5yDgj_NnYiXNW6Dm9CxQ6Dka7Bd835w:1795685242645&udm=2&fbs=ACAhTvx0CAPB6TRWsNnItqaR7Zg8lBSAN6uWGqSsyW6Z7Mi3hSiU6etGylhldAuVZ8Bg498xl7WTN7-4aLb_U0rJ-o1PVgpU8fIl5nkWIBZbo-Wxl7gtz-63WRlLHNHrPWhMbglNOsnz0qfgdimwul2FF9yC52JdEbWyhhh8sDAGubilN3Cl-4SoJJe06Kls-AEFB2uD2lIfovBTlmfF6oUDShPG-xvgUQ&q=oktopus&sa=X&ved=2ahUKEwj9nZDoqKWYAxXpwAIHHQJYM1AQtKgLegQIJxAB&biw=1745&bih=937&dpr=1.1', '_blank', 'noopener noreferrer')">
+                    Google öffnen
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="col-12" aria-labelledby="application-title">
+          <div class="wire-panel application-widget">
+            <div class="application-heading">
+              <p class="eyebrow mb-2">PRAKTIKUM / BEWERBUNG</p>
+              <h2 class="h3 mb-2" id="application-title">Dein nächster Schritt beginnt hier.</h2>
+              <p class="text-secondary mb-0">Erzähl uns etwas über dich und was dich an einem Praktikum interessiert.</p>
+            </div>
+
+            <form id="application-form" class="application-form needs-validation" novalidate>
+              <fieldset class="application-group">
+                <legend><span>01</span> Persönliche Angaben</legend>
+                <div class="row g-3">
+                  <div class="col-12 col-md-4">
+                    <label class="form-label" for="app-gender">Geschlecht <span class="optional-label">(optional)</span></label>
+                    <select class="form-select" id="app-gender" name="gender">
+                      <option value="" selected>Bitte auswählen</option>
+                      <option value="weiblich">Weiblich</option>
+                      <option value="maennlich">Männlich</option>
+                      <option value="divers">Divers</option>
+                      <option value="keine-angabe">Keine Angabe</option>
+                    </select>
+                  </div>
+                  <div class="col-12 col-md-4">
+                    <label class="form-label" for="app-first-name">Vorname</label>
+                    <input class="form-control" id="app-first-name" name="firstName" type="text" autocomplete="given-name" maxlength="80" required>
+                    <div class="invalid-feedback">Bitte gib deinen Vornamen ein.</div>
+                  </div>
+                  <div class="col-12 col-md-4">
+                    <label class="form-label" for="app-last-name">Name</label>
+                    <input class="form-control" id="app-last-name" name="lastName" type="text" autocomplete="family-name" maxlength="80" required>
+                    <div class="invalid-feedback">Bitte gib deinen Namen ein.</div>
+                  </div>
+                  <div class="col-12 col-md-7">
+                    <label class="form-label" for="app-street">Strasse und Nr.</label>
+                    <input class="form-control" id="app-street" name="street" type="text" autocomplete="street-address" maxlength="120" required>
+                    <div class="invalid-feedback">Bitte gib deine Strasse und Hausnummer ein.</div>
+                  </div>
+                  <div class="col-5 col-md-2">
+                    <label class="form-label" for="app-postal-code">PLZ</label>
+                    <input class="form-control" id="app-postal-code" name="postalCode" type="text" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{4}" maxlength="4" required>
+                    <div class="invalid-feedback">Bitte gib eine vierstellige PLZ ein.</div>
+                  </div>
+                  <div class="col-7 col-md-3">
+                    <label class="form-label" for="app-city">Ort</label>
+                    <input class="form-control" id="app-city" name="city" type="text" autocomplete="address-level2" maxlength="80" required>
+                    <div class="invalid-feedback">Bitte gib deinen Wohnort ein.</div>
+                  </div>
+                  <div class="col-12 col-md-6">
+                    <label class="form-label" for="app-email">E-Mail</label>
+                    <input class="form-control" id="app-email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="name@beispiel.ch" required>
+                    <div class="invalid-feedback">Bitte gib eine gültige E-Mail-Adresse ein.</div>
+                  </div>
+                  <div class="col-12 col-md-6">
+                    <label class="form-label" for="app-phone">Handy-Nummer</label>
+                    <input class="form-control" id="app-phone" name="phone" type="tel" autocomplete="tel" maxlength="25" placeholder="+41 79 123 45 67" required>
+                    <div class="invalid-feedback">Bitte gib eine gültige Telefonnummer ein.</div>
+                  </div>
+                  <div class="col-12 col-md-6">
+                    <label class="form-label" for="app-birth-date">Geburtsdatum</label>
+                    <input class="form-control" id="app-birth-date" name="birthDate" type="date" autocomplete="bday" required>
+                    <div class="invalid-feedback">Bitte wähle dein Geburtsdatum aus.</div>
+                  </div>
+                  <div class="col-12 col-md-6">
+                    <span class="form-label d-block">Bevorzugte Art der Kontaktaufnahme</span>
+                    <div class="contact-choice-group" role="radiogroup" aria-label="Bevorzugte Art der Kontaktaufnahme" aria-describedby="contact-feedback">
+                      <div class="form-check form-check-inline">
+                        <input class="form-check-input" id="contact-email" name="contactPreference" type="radio" value="email" required>
+                        <label class="form-check-label" for="contact-email">E-Mail</label>
+                      </div>
+                      <div class="form-check form-check-inline">
+                        <input class="form-check-input" id="contact-phone" name="contactPreference" type="radio" value="phone" required>
+                        <label class="form-check-label" for="contact-phone">Telefon</label>
+                      </div>
+                      <div class="invalid-feedback" id="contact-feedback">Bitte wähle eine Kontaktart.</div>
+                    </div>
+                  </div>
+                </div>
+              </fieldset>
+
+              <fieldset class="application-group">
+                <legend><span>02</span> Deine Motivation</legend>
+                <label class="form-label" for="app-motivation">Motivationsschreiben</label>
+                <textarea class="form-control" id="app-motivation" name="motivation" rows="6" minlength="80" maxlength="5000" placeholder="Was interessiert dich an diesem Praktikum? Was möchtest du lernen?" required></textarea>
+                <div class="form-text">Mindestens 80 Zeichen, maximal 5’000 Zeichen.</div>
+                <div class="invalid-feedback">Bitte schreib mindestens 80 Zeichen über deine Motivation.</div>
+              </fieldset>
+
+              <fieldset class="application-group">
+                <legend><span>03</span> Unterlagen und Links</legend>
+                <div class="row g-3">
+                  <div class="col-12 col-md-6">
+                    <label class="form-label" for="app-cv">Lebenslauf (PDF)</label>
+                    <input class="form-control" id="app-cv" name="cv" type="file" accept="application/pdf,.pdf" required>
+                    <div class="form-text">Nur eine PDF-Datei, maximal 5 MB.</div>
+                    <div class="invalid-feedback">Bitte lade deinen Lebenslauf als PDF hoch.</div>
+                  </div>
+                  <div class="col-12 col-md-6">
+                    <label class="form-label" for="app-portfolio">Link zu deinem Portfolio <span class="optional-label">(optional)</span></label>
+                    <input class="form-control" id="app-portfolio" name="portfolio" type="url" inputmode="url" maxlength="2048" placeholder="https://deine-seite.ch">
+                    <div class="invalid-feedback">Bitte gib eine gültige URL mit https:// ein.</div>
+                  </div>
+                </div>
+              </fieldset>
+
+              <fieldset class="application-group privacy-group">
+                <legend><span>04</span> Datenschutz</legend>
+                <p class="privacy-copy">Informationen zur Bearbeitung deiner Angaben findest du in den <a href="https://www.edoeb.admin.ch/edoeb/de/home/datenschutz.html" target="_blank" rel="noopener noreferrer">Datenschutzhinweisen des EDÖB</a>.</p>
+                <div class="form-check">
+                  <input class="form-check-input" id="app-privacy" name="privacyAccepted" type="checkbox" value="yes" required>
+                  <label class="form-check-label" for="app-privacy">Ich habe die Datenschutzhinweise gelesen und bin mit der Bearbeitung meiner Angaben für diese Bewerbung einverstanden.</label>
+                  <div class="invalid-feedback">Bitte bestätige die Datenschutzhinweise.</div>
+                </div>
+              </fieldset>
+
+              <div class="application-submit-row">
+                <p class="small text-secondary mb-0">Alle mit Pflichtangaben markierten Felder müssen ausgefüllt sein.</p>
+                <button class="btn btn-dark btn-lg application-submit" type="submit">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+                    <path d="M3.75 6.75A2.25 2.25 0 0 1 6 4.5h12a2.25 2.25 0 0 1 2.25 2.25v10.5A2.25 2.25 0 0 1 18 19.5H6a2.25 2.25 0 0 1-2.25-2.25V6.75Z" stroke="currentColor" stroke-width="1.7"/>
+                    <path d="m4.5 6 7.5 6 7.5-6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  Bewerbung vorbereiten
+                </button>
+              </div>
+              <div class="application-status" id="application-status" role="status" aria-live="polite" hidden></div>
+            </form>
           </div>
         </section>
       </div>
