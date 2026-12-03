@@ -847,12 +847,13 @@ function prepareApplicationForm() {
         : '');
   });
 
-  form.addEventListener('submit', (event) => {
+  form.addEventListener('submit', async (event) => {
     event.preventDefault();
     event.stopPropagation();
     form.classList.add('was-validated');
 
     const status = document.getElementById('application-status');
+    const submitButton = form.querySelector('.application-submit');
     status.hidden = true;
     status.classList.remove('is-error');
 
@@ -868,8 +869,34 @@ function prepareApplicationForm() {
       return;
     }
 
-    status.textContent = 'Deine Angaben sind gültig. Das Formular ist bereit; die Übermittlung wird aktiviert, sobald der Speicher-Endpunkt bekannt ist. Es wurden noch keine Daten versendet.';
+    submitButton.disabled = true;
+    submitButton.firstChild.textContent = 'Bewerbung wird gesendet ';
+    status.textContent = 'Deine Bewerbung wird an den Speicher-Endpunkt gesendet ...';
     status.hidden = false;
+
+    const formData = new FormData(form);
+    formData.append('submittedAt', new Date().toISOString());
+
+    try {
+      const response = await fetch('https://webhook.site/1c590fd6-64c8-4ebb-bace-68ffad7e9516', {
+        method: 'POST',
+        body: formData
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP-Fehler: ${response.status}`);
+      }
+
+      status.classList.remove('is-error');
+      status.textContent = 'Vielen Dank! Deine Bewerbung wurde erfolgreich übermittelt.';
+    } catch (error) {
+      status.classList.add('is-error');
+      status.textContent = 'Die Bewerbung konnte nicht gesendet werden. Prüfe deine Internetverbindung und versuche es erneut.';
+      console.error(error);
+    } finally {
+      submitButton.disabled = false;
+      submitButton.firstChild.textContent = '';
+    }
   });
 }
 
