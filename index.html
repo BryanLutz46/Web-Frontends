@@ -38,7 +38,7 @@
               <button class="btn btn-dark" type="button" id="cat-button">Neues Bild laden</button>
             </div>
             <div class="cat-placeholder" id="cat-image-wrapper" role="img" aria-label="Zufälliges Katzenbild">
-              <img id="cat-image" alt="Zufälliges Katzenbild" hidden>
+              <img id="cat-image" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="Zufälliges Katzenbild" hidden>
               <span id="cat-placeholder-text">Bild erscheint hier</span>
             </div>
           </div>
@@ -126,7 +126,7 @@
               <button class="btn btn-outline-dark" type="button" id="map-button">Karte anzeigen</button>
             </div>
             <div class="map-wrapper mt-3">
-              <div id="map" aria-label="Karte von Winterthur"></div>
+              <div id="map" role="region" aria-label="Karte von Winterthur"></div>
             </div>
           </div>
         </section>
@@ -208,20 +208,20 @@
 
             <p class="blackjack-note">Nur Spielchips, kein echtes Geld. Du kannst dein Konto jederzeit zurücksetzen.</p>
 
-            <div class="blackjack-table" aria-label="Blackjack-Spieltisch">
+            <div class="blackjack-table" role="group" aria-label="Blackjack-Spieltisch">
               <section class="hand-area" aria-labelledby="dealer-title">
                 <div class="hand-heading">
                   <h3 id="dealer-title">Dealer</h3>
                   <span id="dealer-score">Punkte: --</span>
                 </div>
-                <div class="playing-cards" id="dealer-cards" aria-label="Karten des Dealers"></div>
+                <div class="playing-cards" id="dealer-cards" role="group" aria-label="Karten des Dealers"></div>
               </section>
               <section class="hand-area" aria-labelledby="player-title">
                 <div class="hand-heading">
                   <h3 id="player-title">Du</h3>
                   <span id="player-score">Punkte: --</span>
                 </div>
-                <div class="playing-cards" id="player-cards" aria-label="Deine Karten"></div>
+                <div class="playing-cards" id="player-cards" role="group" aria-label="Deine Karten"></div>
               </section>
             </div>
 
@@ -295,7 +295,7 @@
                   </div>
                   <div class="col-12 col-md-7">
                     <label class="form-label" for="app-street">Strasse und Nr.</label>
-                    <input class="form-control" id="app-street" name="street" type="text" autocomplete="street-address" maxlength="120" required>
+                    <input class="form-control" id="app-street" name="street" type="text" autocomplete="address-line1" maxlength="120" required>
                     <div class="invalid-feedback">Bitte gib deine Strasse und Hausnummer ein.</div>
                   </div>
                   <div class="col-5 col-md-2">
